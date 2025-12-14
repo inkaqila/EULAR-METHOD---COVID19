@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Hasil Simulasi - TA 09 (COVID-19 Indonesia)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-flex">
+      <h1 class="logo">Hasil Simulasi Euler</h1>
+      <span class="subtitle">COVID-19 di Indonesia • Data Asli vs Simulasi</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card hero">
+      <a class="link" href="/">← Kembali</a>
+      <h2 class="hero-title">Hasil Simulasi Metode Euler – COVID-19 di Indonesia</h2>
+      <p class="hero-sub">
+        Parameter di bawah dapat kamu ubah dari halaman utama. Targetnya: kurva simulasi “menempel” dengan data asli dan error mengecil.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Parameter & Error</h2>
+      <div class="pill-row">
+        <span class="pill">r = {{ r }}</span>
+        <span class="pill">h = {{ h }}</span>
+        <span class="pill">K = {{ "{:,.0f}".format(K) }}</span>
+        <span class="pill pill-strong">MSE = {{ "{:.3e}".format(mse) }}</span>
+        <span class="pill">RMSE = {{ "{:,.0f}".format(rmse) }}</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Grafik Data Asli vs Simulasi Euler</h2>
+      <div class="chart-wrap">
+        <canvas id="chartResult"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">© 2025 TA 09 Pemodelan & Simulasi — Inka Aqila Nurfalqi</div>
+  </footer>
+
+  <script>
+    const labels = {{ t|tojson }};
+    const yTrue = {{ y_true|tojson }};
+    const ySim  = {{ y_sim|tojson }};
+
+    new Chart(document.getElementById("chartResult"), {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          { label: "Data Asli (Kasus Aktif)", data: yTrue, borderWidth: 2, tension: 0.3 },
+          { label: "Simulasi Euler (Logistik)", data: ySim, borderWidth: 2, tension: 0.3 }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: "bottom" } },
+        scales: {
+          x: { ticks: { maxTicksLimit: 10 } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

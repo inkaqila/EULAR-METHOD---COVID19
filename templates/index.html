@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>TA 09 - Simulator Euler (COVID-19 Indonesia)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-flex">
+      <h1 class="logo">TA 09 • Simulator Euler</h1>
+      <span class="subtitle">COVID-19 di Indonesia • Data Asli vs Simulasi</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card hero">
+      <h2 class="hero-title">Simulator Digital Metode Euler – COVID-19 di Indonesia</h2>
+      <p class="hero-sub">
+        Aplikasi ini membandingkan <b>data kasus aktif</b> (Total Active Cases) dengan hasil <b>simulasi Metode Euler</b>
+        menggunakan model <b>Logistik</b>. Geser slider untuk melihat perubahan kurva dan error (MSE/RMSE).
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Input Parameter</h2>
+      <p>Atur parameter lalu klik <b>Simulasikan</b>.</p>
+
+      <form method="POST" class="form-grid">
+        <div class="field">
+          <label for="r">Laju pertumbuhan (r): <span id="rVal">{{ r }}</span></label>
+          <input type="range" id="r" name="r" min="0" max="0.5" step="0.001"
+                 value="{{ r }}" oninput="rVal.textContent=this.value">
+        </div>
+
+        <div class="field">
+          <label for="h">Step size (h): <span id="hVal">{{ h }}</span></label>
+          <input type="range" id="h" name="h" min="0.1" max="5" step="0.1"
+                 value="{{ h }}" oninput="hVal.textContent=this.value">
+        </div>
+
+        <div class="field" style="grid-column:1/-1;">
+          <label for="K">Kapasitas (K): <span id="kVal">{{ "{:,.0f}".format(K) }}</span></label>
+          <input type="range" id="K" name="K" min="10000" max="2000000" step="10000"
+                 value="{{ K }}" oninput="kVal.textContent = Number(this.value).toLocaleString('id-ID')">
+          <div class="hint">K biasanya mendekati puncak kasus aktif (peak). Coba geser sampai kurva simulasi mendekati data.</div>
+        </div>
+
+        <button class="btn" type="submit">Simulasikan</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Preview Data Asli</h2>
+      <div class="chart-wrap">
+        <canvas id="chartPreview"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">© 2025 TA 09 Pemodelan & Simulasi — Inka Aqila Nurfalqi</div>
+  </footer>
+
+  <script>
+    const labels = {{ t|tojson }};
+    const yTrue = {{ y_true|tojson }};
+
+    new Chart(document.getElementById("chartPreview"), {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          { label: "Data Asli (Kasus Aktif)", data: yTrue, borderWidth: 2, tension: 0.3 }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: "bottom" } },
+        scales: {
+          x: { ticks: { maxTicksLimit: 10 } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
